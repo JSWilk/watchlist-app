@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-watchlist}
+      POSTGRES_USER: ${DB_USER:-watchlist}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-watchlist}
+    volumes:
+      - watchlist-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-watchlist}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-watchlist}
+      DB_USER: ${DB_USER:-watchlist}
+      DB_PASSWORD: ${DB_PASSWORD:-watchlist}
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+
+volumes:
+  watchlist-db-data:

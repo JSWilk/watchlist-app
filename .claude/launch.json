@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "zuhause-test",
+      "runtimeExecutable": "C:\\zuhause-app\\run-test-server.cmd",
+      "runtimeArgs": [],
+      "port": 3100
+    },
+    {
+      "name": "watchlist-frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:\\watchlist\\frontend", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}

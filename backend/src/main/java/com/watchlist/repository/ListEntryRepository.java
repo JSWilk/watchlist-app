@@ -12,4 +12,8 @@ public interface ListEntryRepository extends JpaRepository<ListEntry, ListEntryI
     List<ListEntry> findByWatchlist_IdAndTitle_WatchedFalse(Long watchlistId);
 
     Optional<ListEntry> findByWatchlist_IdAndTitle_Id(Long watchlistId, Long titleId);
+
+    List<ListEntry> findByTitle_Id(Long titleId);
+
+    long countByTitle_Id(Long titleId);
 }

@@ -6,6 +6,7 @@ import com.watchlist.service.TitleService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/titles")
@@ -18,8 +19,14 @@ public class TitleController {
     }
 
     @GetMapping
-    public List<Title> getAllTitlesByCategory(@RequestParam String category) {
-        return titleService.getAllTitlesByCategory(category);
+    public List<Title> getTitles(@RequestParam String category,
+                                  @RequestParam(required = false) Boolean watched,
+                                  @RequestParam(required = false) String search,
+                                  @RequestParam(required = false) Integer lengthMin,
+                                  @RequestParam(required = false) Integer lengthMax,
+                                  @RequestParam(required = false) Long listId,
+                                  @RequestParam(required = false) String sortBy) {
+        return titleService.searchTitles(category, watched, search, lengthMin, lengthMax, listId, sortBy);
     }
 
     @GetMapping("/random")
@@ -43,12 +50,21 @@ public class TitleController {
 
     @PutMapping("/{id}")
     public Title updateTitle(@PathVariable Long id, @RequestBody Title newTitle) {
-        Title oldTitle = titleService.getTitleById(id);
-        return titleService.editTitle(oldTitle, newTitle);
+        return titleService.editTitle(id, newTitle);
     }
 
     @DeleteMapping("/{id}")
     public void deleteTitle(@PathVariable Long id) {
         titleService.deleteTitleById(id);
+    }
+
+    @PutMapping("/{id}/watched")
+    public Title setWatched(@PathVariable Long id, @RequestBody Map<String, Boolean> body) {
+        return titleService.setWatched(id, body.getOrDefault("watched", true));
+    }
+
+    @DeleteMapping("/{titleId}/watchlists/{watchlistId}")
+    public void removeFromWatchlist(@PathVariable Long titleId, @PathVariable Long watchlistId) {
+        titleService.removeTitleFromWatchlist(watchlistId, titleId);
     }
 }

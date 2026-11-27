@@ -6,6 +6,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
 @Table(name = "list_entries")
@@ -17,11 +19,13 @@ public class ListEntry {
     @ManyToOne
     @MapsId("watchlistId")
     @JoinColumn(name = "list_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Watchlist watchlist;
 
     @ManyToOne
     @MapsId("titleId")
     @JoinColumn(name = "title_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Title title;
 
     public ListEntryId getId() {

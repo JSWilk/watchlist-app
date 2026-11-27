@@ -14,4 +14,6 @@ public interface TitleRepository extends JpaRepository<Title, Long>, JpaSpecific
     List<Title> findByCategoryAndWatchedFalse(String category);
 
     List<Title> findByCategory(String category);
+
+    List<Title> findByWatchedFalse();
 }

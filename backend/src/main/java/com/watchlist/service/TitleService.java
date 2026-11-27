@@ -40,9 +40,11 @@ public class TitleService {
     }
 
     public Title getRandomTitle(String category){
-        List<Title> titles = repository.findByCategoryAndWatchedFalse(category);
+        List<Title> titles = (category == null || category.isBlank())
+                ? repository.findByWatchedFalse()
+                : repository.findByCategoryAndWatchedFalse(category);
         if (titles.isEmpty()) {
-            throw new IllegalStateException("No unwatched titles in this category");
+            throw new IllegalStateException("No unwatched titles available");
         }
         int index = ThreadLocalRandom.current().nextInt(titles.size());
         return titles.get(index);

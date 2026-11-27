@@ -19,7 +19,7 @@ public class TitleController {
     }
 
     @GetMapping
-    public List<Title> getTitles(@RequestParam String category,
+    public List<Title> getTitles(@RequestParam(required = false) String category,
                                   @RequestParam(required = false) Boolean watched,
                                   @RequestParam(required = false) String search,
                                   @RequestParam(required = false) Integer lengthMin,
@@ -30,7 +30,7 @@ public class TitleController {
     }
 
     @GetMapping("/random")
-    public Title getRandomTitle(@RequestParam String category,
+    public Title getRandomTitle(@RequestParam(required = false) String category,
                                  @RequestParam(required = false) Long watchlistId) {
         if (watchlistId != null) {
             return titleService.getRandomTitle(watchlistId);

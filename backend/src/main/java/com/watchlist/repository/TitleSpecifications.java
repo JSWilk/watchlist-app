@@ -12,7 +12,9 @@ public class TitleSpecifications {
     }
 
     public static Specification<Title> category(String category) {
-        return (root, query, cb) -> cb.equal(root.get("category"), category);
+        return (root, query, cb) -> (category == null || category.isBlank())
+                ? null
+                : cb.equal(root.get("category"), category);
     }
 
     public static Specification<Title> watched(Boolean watched) {

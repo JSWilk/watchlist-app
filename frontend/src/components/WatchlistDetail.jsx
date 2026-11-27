@@ -2,28 +2,28 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import TitleEntry from './TitleEntry.jsx';
 
-export default function WatchlistDetail({ category, watchlistId, watchlistName, onNavigate }) {
+export default function WatchlistDetail({ watchlistId, watchlistName, onNavigate }) {
   const [titles, setTitles] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ search: '', watched: '', lengthMin: '', lengthMax: '', sortBy: '' });
+  const [filters, setFilters] = useState({ search: '', category: '', watched: '', lengthMin: '', lengthMax: '', sortBy: '' });
   const [picked, setPicked] = useState(null);
   const [pickError, setPickError] = useState(null);
 
   function load() {
     setLoading(true);
-    api.getTitles({ category, listId: watchlistId ?? undefined, ...filters })
+    api.getTitles({ listId: watchlistId ?? undefined, ...filters })
       .then(setTitles)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }
 
-  useEffect(load, [category, watchlistId, filters]);
+  useEffect(load, [watchlistId, filters]);
 
   async function pickRandom() {
     setPickError(null);
     try {
-      const title = await api.getRandomTitle(category, watchlistId ?? undefined);
+      const title = await api.getRandomTitle(filters.category || undefined, watchlistId ?? undefined);
       setPicked(title);
     } catch (err) {
       setPickError(err.message);
@@ -38,7 +38,7 @@ export default function WatchlistDetail({ category, watchlistId, watchlistName, 
 
   return (
     <div>
-      <button className="link-button" onClick={() => onNavigate({ name: 'overview', category })}>← Zurück</button>
+      <button className="link-button" onClick={() => onNavigate({ name: 'overview' })}>← Zurück</button>
       <h2>{watchlistName}</h2>
       {error && <p className="error">{error}</p>}
 
@@ -48,6 +48,14 @@ export default function WatchlistDetail({ category, watchlistId, watchlistName, 
           value={filters.search}
           onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
         />
+        <select
+          value={filters.category}
+          onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}
+        >
+          <option value="">Film &amp; Serie</option>
+          <option value="Film">Nur Filme</option>
+          <option value="Serie">Nur Serien</option>
+        </select>
         <select
           value={filters.watched}
           onChange={(e) => setFilters((f) => ({ ...f, watched: e.target.value }))}

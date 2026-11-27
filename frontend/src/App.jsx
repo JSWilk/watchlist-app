@@ -49,18 +49,17 @@ export default function App() {
       <main>
         {page.name === 'home' && <Home onNavigate={setPage} />}
         {page.name === 'overview' && (
-          <WatchlistOverview category={page.category} onNavigate={setPage} />
+          <WatchlistOverview onNavigate={setPage} />
         )}
         {page.name === 'detail' && (
           <WatchlistDetail
-            category={page.category}
             watchlistId={page.watchlistId}
             watchlistName={page.watchlistName}
             onNavigate={setPage}
           />
         )}
         {page.name === 'add' && (
-          <AddTitleForm category={page.category} onNavigate={setPage} />
+          <AddTitleForm onNavigate={setPage} />
         )}
       </main>
     </div>

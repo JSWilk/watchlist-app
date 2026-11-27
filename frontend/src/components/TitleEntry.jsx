@@ -39,7 +39,7 @@ export default function TitleEntry({ title, watchlistId, onChanged }) {
       <div className="title-main">
         <span className="title-name">{title.name}</span>
         <span className="title-meta">
-          {title.lengthMinutes ? `${title.lengthMinutes} min` : ''} {title.provider ? `· ${title.provider}` : ''}
+          {title.category === 'Serie' ? '📺' : '🎞️'} {title.lengthMinutes ? `${title.lengthMinutes} min` : ''} {title.provider ? `· ${title.provider}` : ''}
         </span>
       </div>
       <div className="title-actions">

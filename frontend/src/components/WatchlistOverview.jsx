@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 
-export default function WatchlistOverview({ category, onNavigate }) {
+export default function WatchlistOverview({ onNavigate }) {
   const [watchlists, setWatchlists] = useState([]);
   const [newName, setNewName] = useState('');
   const [error, setError] = useState(null);
@@ -51,14 +51,14 @@ export default function WatchlistOverview({ category, onNavigate }) {
   return (
     <div>
       <button className="link-button" onClick={() => onNavigate({ name: 'home' })}>← Zurück</button>
-      <h2>{category === 'Serie' ? 'Serien' : 'Filme'}</h2>
+      <h2>Meine Listen</h2>
       {error && <p className="error">{error}</p>}
 
       <button
         className="list-row"
-        onClick={() => onNavigate({ name: 'detail', category, watchlistId: null, watchlistName: 'Alle' })}
+        onClick={() => onNavigate({ name: 'detail', watchlistId: null, watchlistName: 'Alle Titel' })}
       >
-        Alle
+        Alle Titel
       </button>
 
       {loading && <p>Lade Listen…</p>}
@@ -66,7 +66,7 @@ export default function WatchlistOverview({ category, onNavigate }) {
         <div key={list.id} className="list-row-wrapper">
           <button
             className="list-row"
-            onClick={() => onNavigate({ name: 'detail', category, watchlistId: list.id, watchlistName: list.name })}
+            onClick={() => onNavigate({ name: 'detail', watchlistId: list.id, watchlistName: list.name })}
           >
             {list.name} {list.shared ? '👥' : ''}
           </button>

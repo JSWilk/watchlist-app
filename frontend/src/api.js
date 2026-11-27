@@ -45,7 +45,9 @@ export const api = {
     return request(`/titles?${query.toString()}`);
   },
   getRandomTitle: (category, watchlistId) => {
-    const query = new URLSearchParams({ category, ...(watchlistId ? { watchlistId } : {}) });
+    const query = new URLSearchParams(
+      Object.entries({ category, watchlistId }).filter(([, v]) => v !== undefined && v !== null && v !== '')
+    );
     return request(`/titles/random?${query.toString()}`);
   },
   addTitle: (data) => request('/titles', { method: 'POST', body: JSON.stringify(data) }),
@@ -59,10 +61,12 @@ export const api = {
   setRating: (titleId, value) => request(`/titles/${titleId}/ratings`, { method: 'PUT', body: JSON.stringify({ value }) }),
 
   searchTmdb: (query, category) => {
-    const q = new URLSearchParams({ query, category });
+    const q = new URLSearchParams(
+      Object.entries({ query, category }).filter(([, v]) => v !== undefined && v !== null && v !== '')
+    );
     return request(`/tmdb/search?${q.toString()}`);
   },
-  getTmdbRuntime: (tmdbId, category) => request(`/tmdb/${tmdbId}/runtime?category=${encodeURIComponent(category)}`),
+  getTmdbDetails: (tmdbId, category) => request(`/tmdb/${tmdbId}/details?category=${encodeURIComponent(category)}`),
 };
 
 export function getCurrentUserId() {

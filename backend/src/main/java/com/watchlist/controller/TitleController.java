@@ -44,6 +44,7 @@ public class TitleController {
         title.setName(request.name());
         title.setCategory(request.category());
         title.setLengthMinutes(request.lengthMinutes());
+        title.setSeasons(request.seasons());
         title.setProvider(request.provider());
         return titleService.addTitleToWatchlists(title, request.watchlistIds());
     }

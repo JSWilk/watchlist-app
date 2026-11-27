@@ -6,6 +6,7 @@ public record AddTitleRequest(
         String name,
         String category,
         Integer lengthMinutes,
+        Integer seasons,
         String provider,
         List<Long> watchlistIds
 ) {

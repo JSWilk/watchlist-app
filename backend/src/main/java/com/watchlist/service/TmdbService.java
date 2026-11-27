@@ -1,10 +1,12 @@
 package com.watchlist.service;
 
+import com.watchlist.dto.TmdbDetails;
 import com.watchlist.dto.TmdbResult;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -20,10 +22,20 @@ public class TmdbService {
         this.apiKey = apiKey;
     }
 
-    @SuppressWarnings("unchecked")
     public List<TmdbResult> search(String query, String category) {
         requireApiKey();
-        boolean isTv = isSeries(category);
+
+        if (category == null || category.isBlank()) {
+            List<TmdbResult> combined = new ArrayList<>(searchByType(query, false));
+            combined.addAll(searchByType(query, true));
+            return combined;
+        }
+
+        return searchByType(query, isSeries(category));
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<TmdbResult> searchByType(String query, boolean isTv) {
         String path = isTv ? "/search/tv" : "/search/movie";
 
         Map<String, Object> response = restClient.get()
@@ -51,7 +63,7 @@ public class TmdbService {
     }
 
     @SuppressWarnings("unchecked")
-    public Integer fetchRuntimeMinutes(Long tmdbId, String category) {
+    public TmdbDetails fetchDetails(Long tmdbId, String category) {
         requireApiKey();
         boolean isTv = isSeries(category);
         String path = isTv ? "/tv/" + tmdbId : "/movie/" + tmdbId;
@@ -65,16 +77,16 @@ public class TmdbService {
                 .body(Map.class);
 
         if (details == null) {
-            return null;
+            return new TmdbDetails(null, null);
         }
 
         if (isTv) {
-            List<Number> runtimes = (List<Number>) details.get("episode_run_time");
-            return (runtimes != null && !runtimes.isEmpty()) ? runtimes.get(0).intValue() : null;
+            Number seasons = (Number) details.get("number_of_seasons");
+            return new TmdbDetails(null, seasons != null ? seasons.intValue() : null);
         }
 
         Number runtime = (Number) details.get("runtime");
-        return runtime != null ? runtime.intValue() : null;
+        return new TmdbDetails(runtime != null ? runtime.intValue() : null, null);
     }
 
     private boolean isSeries(String category) {

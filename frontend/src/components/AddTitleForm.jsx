@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 
-export default function AddTitleForm({ category: initialCategory, onNavigate }) {
-  const [category, setCategory] = useState(initialCategory || 'Film');
+export default function AddTitleForm({ onNavigate }) {
+  const [category, setCategory] = useState('Film');
   const [name, setName] = useState('');
   const [lengthMinutes, setLengthMinutes] = useState('');
+  const [seasons, setSeasons] = useState('');
   const [provider, setProvider] = useState('');
   const [watchlists, setWatchlists] = useState([]);
   const [selectedLists, setSelectedLists] = useState([]);
@@ -20,33 +21,39 @@ export default function AddTitleForm({ category: initialCategory, onNavigate }) 
     api.getWatchlists().then(setWatchlists).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const query = tmdbQuery.trim();
+    if (query.length < 2) {
+      setTmdbResults([]);
+      setTmdbError(null);
+      return;
+    }
+    setTmdbLoading(true);
+    const timeout = setTimeout(() => {
+      api.searchTmdb(query)
+        .then((results) => {
+          setTmdbResults(results);
+          setTmdbError(null);
+        })
+        .catch((err) => setTmdbError(err.message))
+        .finally(() => setTmdbLoading(false));
+    }, 350);
+    return () => clearTimeout(timeout);
+  }, [tmdbQuery]);
+
   function toggleList(id) {
     setSelectedLists((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  }
-
-  async function searchTmdb(e) {
-    e.preventDefault();
-    if (!tmdbQuery.trim()) return;
-    setTmdbLoading(true);
-    setTmdbError(null);
-    try {
-      const results = await api.searchTmdb(tmdbQuery.trim(), category);
-      setTmdbResults(results);
-    } catch (err) {
-      setTmdbError(err.message);
-    } finally {
-      setTmdbLoading(false);
-    }
   }
 
   async function pickTmdbResult(result) {
     setName(result.name);
     setCategory(result.category);
     try {
-      const runtime = await api.getTmdbRuntime(result.tmdbId, result.category);
-      if (runtime) setLengthMinutes(String(runtime));
+      const details = await api.getTmdbDetails(result.tmdbId, result.category);
+      if (details.lengthMinutes) setLengthMinutes(String(details.lengthMinutes));
+      if (details.seasons) setSeasons(String(details.seasons));
     } catch {
-      // Laufzeit optional, Formular bleibt nutzbar ohne sie
+      // Details optional, Formular bleibt nutzbar ohne sie
     }
     setTmdbResults([]);
     setTmdbQuery('');
@@ -60,13 +67,15 @@ export default function AddTitleForm({ category: initialCategory, onNavigate }) 
       await api.addTitle({
         name,
         category,
-        lengthMinutes: lengthMinutes ? Number(lengthMinutes) : null,
+        lengthMinutes: category === 'Film' && lengthMinutes ? Number(lengthMinutes) : null,
+        seasons: category === 'Serie' && seasons ? Number(seasons) : null,
         provider: provider || null,
         watchlistIds: selectedLists,
       });
       setSuccess(`"${name}" hinzugefügt`);
       setName('');
       setLengthMinutes('');
+      setSeasons('');
       setProvider('');
       setSelectedLists([]);
     } catch (err) {
@@ -81,20 +90,18 @@ export default function AddTitleForm({ category: initialCategory, onNavigate }) 
 
       <section className="tmdb-search">
         <h3>Über TMDb suchen</h3>
-        <form onSubmit={searchTmdb} className="inline-form">
-          <input
-            placeholder="Titel suchen…"
-            value={tmdbQuery}
-            onChange={(e) => setTmdbQuery(e.target.value)}
-          />
-          <button type="submit" disabled={tmdbLoading}>Suchen</button>
-        </form>
+        <input
+          placeholder="Titel tippen…"
+          value={tmdbQuery}
+          onChange={(e) => setTmdbQuery(e.target.value)}
+        />
+        {tmdbLoading && <p className="muted">Suche…</p>}
         {tmdbError && <p className="error">{tmdbError}</p>}
         <ul className="tmdb-results">
           {tmdbResults.map((r) => (
             <li key={`${r.category}-${r.tmdbId}`}>
               <button className="link-button" onClick={() => pickTmdbResult(r)}>
-                {r.name} {r.releaseDate ? `(${r.releaseDate.slice(0, 4)})` : ''} — {r.category}
+                {r.category === 'Serie' ? '📺' : '🎞️'} {r.name} {r.releaseDate ? `(${r.releaseDate.slice(0, 4)})` : ''}
               </button>
             </li>
           ))}
@@ -113,14 +120,25 @@ export default function AddTitleForm({ category: initialCategory, onNavigate }) 
             <option value="Serie">Serie</option>
           </select>
         </label>
-        <label>
-          Länge (Minuten)
-          <input
-            type="number"
-            value={lengthMinutes}
-            onChange={(e) => setLengthMinutes(e.target.value)}
-          />
-        </label>
+        {category === 'Film' ? (
+          <label>
+            Länge (Minuten)
+            <input
+              type="number"
+              value={lengthMinutes}
+              onChange={(e) => setLengthMinutes(e.target.value)}
+            />
+          </label>
+        ) : (
+          <label>
+            Staffeln
+            <input
+              type="number"
+              value={seasons}
+              onChange={(e) => setSeasons(e.target.value)}
+            />
+          </label>
+        )}
         <label>
           Anbieter
           <input value={provider} onChange={(e) => setProvider(e.target.value)} />

@@ -119,6 +119,7 @@ public class TitleService {
         oldTitle.setName(newData.getName());
         oldTitle.setCategory(newData.getCategory());
         oldTitle.setLengthMinutes(newData.getLengthMinutes());
+        oldTitle.setSeasons(newData.getSeasons());
         oldTitle.setProvider(newData.getProvider());
         return repository.save(oldTitle);
     }

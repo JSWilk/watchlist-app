@@ -12,6 +12,7 @@ public class Title{
     private String name;
     private String category;
     private Integer lengthMinutes;
+    private Integer seasons;
     private String provider;
     private boolean watched;
 
@@ -45,6 +46,14 @@ public class Title{
 
     public void setLengthMinutes(Integer lengthMinutes) {
         this.lengthMinutes = lengthMinutes;
+    }
+
+    public Integer getSeasons() {
+        return seasons;
+    }
+
+    public void setSeasons(Integer seasons) {
+        this.seasons = seasons;
     }
 
     public String getProvider() {
